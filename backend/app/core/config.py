@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     database_name: str = "fingraph"
     database_user: str = "fingraph"
     database_password: str = "local_dev_password"
+    qdrant_url: str = "http://localhost:6333"
+
 
     model_config = SettingsConfigDict(
         env_file=".env",
