@@ -9,3 +9,4 @@ __all__ = [
     "Document",
     "IngestionJob",
 ]
+from app.models import processing  # Register Phase 3 SQLAlchemy tables

@@ -21,9 +21,7 @@ class ObjectStorage:
         self.bucket = bucket
 
     def check_connection(self) -> bool:
-        return self.client.bucket_exists(
-            bucket_name=self.bucket
-        )
+        return self.client.bucket_exists(bucket_name=self.bucket)
 
     def upload_file(
         self,
@@ -39,15 +37,9 @@ class ObjectStorage:
                 content_type=content_type,
             )
         except S3Error as exc:
-            raise StorageError(
-                f"Upload failed: {exc.code}"
-            ) from exc
+            raise StorageError(f"Upload failed: {exc.code}") from exc
 
-    def download_file(
-        self,
-        object_name: str,
-        destination: Path,
-    ) -> None:
+    def download_file(self, object_name: str, destination: Path) -> None:
         try:
             self.client.fget_object(
                 bucket_name=self.bucket,
@@ -56,34 +48,27 @@ class ObjectStorage:
             )
         except S3Error as exc:
             if exc.code == "NoSuchKey":
-                raise ObjectNotFoundError(
-                    f"Object not found: {object_name}"
-                ) from exc
-
-            raise StorageError(
-                f"Download failed: {exc.code}"
-            ) from exc
+                raise ObjectNotFoundError(f"Object not found: {object_name}") from exc
+            raise StorageError(f"Download failed: {exc.code}") from exc
 
     def delete_file(self, object_name: str) -> None:
         try:
-            self.client.remove_object(
-                bucket_name=self.bucket,
-                object_name=object_name,
-            )
+            self.client.remove_object(bucket_name=self.bucket, object_name=object_name)
         except S3Error as exc:
-            raise StorageError(
-                f"Deletion failed: {exc.code}"
-            ) from exc
+            raise StorageError(f"Deletion failed: {exc.code}") from exc
 
 
 def get_storage() -> ObjectStorage:
     load_dotenv()
 
+    # Plusieurs workers partagent ce client. Le PoolManager urllib3 par défaut
+    # n'a qu'une connexion réutilisable par pool et émettait des avertissements
+    # "Connection pool is full" pendant les traitements concurrents.
     http_client = urllib3.PoolManager(
-        timeout=urllib3.Timeout(
-            connect=5.0,
-            read=30.0,
-        )
+        num_pools=8,
+        maxsize=8,
+        block=True,
+        timeout=urllib3.Timeout(connect=5.0, read=60.0),
     )
 
     client = Minio(
@@ -94,7 +79,4 @@ def get_storage() -> ObjectStorage:
         http_client=http_client,
     )
 
-    return ObjectStorage(
-        client=client,
-        bucket=os.environ["MINIO_BUCKET"],
-    )
+    return ObjectStorage(client=client, bucket=os.environ["MINIO_BUCKET"])

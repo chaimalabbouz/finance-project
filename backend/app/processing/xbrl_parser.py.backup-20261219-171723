@@ -1,0 +1,243 @@
+"""Extract normalized instance facts, validate with isolated offline Arelle.
+Never add decoded inline values to instance values. Instance is preferred.
+"""
+from __future__ import annotations
+from collections import defaultdict
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+from lxml import etree
+from .contracts import Source,digest
+
+X="http://www.xbrl.org/2003/instance"
+D="http://xbrl.org/2006/xbrldi"
+XL="http://www.w3.org/1999/xlink"
+XSI="http://www.w3.org/2001/XMLSchema-instance"
+NS={"x":X,"d":D,"l":XL}
+
+def xml_tree(path:Path):
+    tree=etree.parse(str(path),etree.XMLParser(no_network=True,resolve_entities=False,load_dtd=False,huge_tree=False))
+    if tree.docinfo.doctype:
+        raise ValueError("DTD is forbidden")
+    return tree
+
+def qname(node,value):
+    if not value:return None
+    prefix,sep,local=value.partition(":")
+    if not sep: return f"{{{node.nsmap.get(None,'')}}}{value}"
+    if prefix not in node.nsmap: raise ValueError(f"Unresolved QName: {value}")
+    return f"{{{node.nsmap[prefix]}}}{local}"
+
+def canonical_element(el):
+    return etree.tostring(el,method="c14n",exclusive=True,with_comments=False).decode()
+
+def context_for(c):
+    identifier=c.find(f"{{{X}}}entity/{{{X}}}identifier")
+    if identifier is None: raise ValueError("Missing XBRL entity identifier")
+    p=c.find(f"{{{X}}}period")
+    if p is None: raise ValueError("Missing XBRL period")
+    start=p.findtext(f"{{{X}}}startDate")
+    end=p.findtext(f"{{{X}}}endDate")
+    instant=p.findtext(f"{{{X}}}instant")
+    forever=p.find(f"{{{X}}}forever") is not None
+    dims={}
+    for d in c.xpath(".//d:explicitMember|.//d:typedMember",namespaces=NS):
+        dimension=qname(d,d.get("dimension"))
+        if dimension in dims: raise ValueError("Repeated dimension in context")
+        if etree.QName(d).localname=="explicitMember":
+            dims[dimension]={"member":qname(d,(d.text or "").strip())}
+        else:
+            dims[dimension]={"typed_xml":[canonical_element(ch) for ch in d if isinstance(ch.tag,str)]}
+    # Non-dimensional segment/scenario content also participates in the aspect key.
+    extra=[]
+    for parent in c.xpath(".//x:segment|.//x:scenario",namespaces=NS):
+        for ch in parent:
+            if isinstance(ch.tag,str) and etree.QName(ch).namespace != D:
+                extra.append(canonical_element(ch))
+    return {"entity":identifier.text or "", "entity_scheme":identifier.get("scheme",""),
+            "period_kind":"instant" if instant else "duration" if start and end else "forever" if forever else "unknown",
+            "period_start":start,"period_end":instant or end,"dimensions":dims,"context_extra":extra}
+
+def unit_for(u):
+    div=u.find(f"{{{X}}}divide")
+    if div is None:
+        num=u.findall(f"{{{X}}}measure"); den=[]
+    else:
+        num=div.findall(f"{{{X}}}unitNumerator/{{{X}}}measure")
+        den=div.findall(f"{{{X}}}unitDenominator/{{{X}}}measure")
+    return {"numerator":sorted(qname(n,(n.text or "").strip()) for n in num),
+            "denominator":sorted(qname(n,(n.text or "").strip()) for n in den)}
+
+def parse_instance(path:Path,source:Source):
+    root=xml_tree(path).getroot()
+    if root.tag!=f"{{{X}}}xbrl": raise ValueError("Expected XBRL instance root")
+    contexts={c.get("id"):context_for(c) for c in root.findall(f"{{{X}}}context")}
+    units={u.get("id"):unit_for(u) for u in root.findall(f"{{{X}}}unit")}
+    facts=[]
+    for el in root.iter():
+        cid=el.get("contextRef")
+        if cid is None: continue
+        if cid not in contexts: raise ValueError("Unknown XBRL contextRef")
+        uid=el.get("unitRef")
+        if uid is not None and uid not in units: raise ValueError("Unknown XBRL unitRef")
+        raw="".join(el.itertext()).strip()
+        nil=el.get(f"{{{XSI}}}nil","false") in {"true","1"}
+        num=None
+        if uid and not nil:
+            try:
+                val=Decimal(raw)
+                if val.is_finite(): num=str(val)
+            except InvalidOperation: pass
+        fact={"source_document_id":source.document_id,"source_ids":[el.get("id") or f"line:{el.sourceline}"],
+              "concept":el.tag,"concept_name":etree.QName(el).localname,
+              "context_ids":[cid],"unit":units.get(uid),"unit_ref":uid,"value_text":raw if not nil else None,
+              "value_numeric":num,"is_nil":nil,"decimals":el.get("decimals"),"precision":el.get("precision"),
+              "language":el.get("{http://www.w3.org/XML/1998/namespace}lang"),**contexts[cid]}
+        facts.append(fact)
+    return deduplicate(facts)
+
+def deduplicate(facts):
+    unique={}; aspects=defaultdict(list)
+    for f in facts:
+        aspect=digest({k:f.get(k) for k in ("concept","entity","entity_scheme","period_kind","period_start","period_end","dimensions","context_extra","unit","language")})
+        # Canonical decimal for equality, without rounding. Retain differing precision records.
+        n=f.get("value_numeric")
+        val=Decimal(n) if n is not None else None
+        if val is not None:
+            # Decimal.normalize uses the arithmetic context and can round big values.
+            sign,digits,exp=val.as_tuple()
+            digits=list(digits)
+            while len(digits)>1 and digits[-1]==0:
+                digits.pop();exp+=1
+            eq=[sign if any(digits) else 0,digits,exp if any(digits) else 0]
+        else: eq=f.get("value_text")
+        key=digest([aspect,eq,f.get("is_nil"),f.get("decimals"),f.get("precision")])
+        if key in unique:
+            prev=unique[key]
+            prev["source_ids"].extend(f["source_ids"])
+            prev["context_ids"]=sorted(set(prev["context_ids"]+f["context_ids"]))
+        else:
+            f={**f,"aspect_key":aspect,"fact_key":key,"value_key":digest([eq,f.get("is_nil")])}
+            unique[key]=f; aspects[aspect].append(f)
+    for group in aspects.values():
+        conflict=len({f["value_key"] for f in group})>1
+        for f in group:f["possible_conflict"]=conflict
+    return list(unique.values())
+
+def attach_labels(facts, paths):
+    """Resolve label arcs through actual locally available schema element IDs."""
+    schema_ids={}
+    for path in paths:
+        if path.suffix.lower()!=".xsd":continue
+        root=xml_tree(path).getroot()
+        namespace=root.get("targetNamespace")
+        if not namespace:continue
+        for el in root.xpath("./*[local-name()='element']"):
+            if el.get("id") and el.get("name"):
+                schema_ids[path.name,el.get("id")]=f"{{{namespace}}}{el.get('name')}"
+    labels=defaultdict(set)
+    for path in paths:
+        if not path.name.lower().endswith("_lab.xml"):continue
+        root=xml_tree(path).getroot()
+        for link in root.xpath("//*[local-name()='labelLink']"):
+            loc={}; resources={}
+            for child in link:
+                name=etree.QName(child).localname
+                if name=="loc":
+                    ref=urlsplit(child.get(f"{{{XL}}}href",""))
+                    if not ref.scheme and not ref.netloc:
+                        concept=schema_ids.get((Path(unquote(ref.path)).name,unquote(ref.fragment)))
+                        if concept:loc[child.get(f"{{{XL}}}label")]=concept
+                elif name=="label":
+                    role=child.get(f"{{{XL}}}role","")
+                    lang=child.get("{http://www.w3.org/XML/1998/namespace}lang","")
+                    if role.endswith("/label") and lang.lower().startswith("en"):
+                        resources[child.get(f"{{{XL}}}label")]=" ".join("".join(child.itertext()).split())
+            for arc in link.xpath("./*[local-name()='labelArc']"):
+                concept=loc.get(arc.get(f"{{{XL}}}from"));label=resources.get(arc.get(f"{{{XL}}}to"))
+                if concept and label:labels[concept].add(label)
+    for f in facts:
+        candidates=labels[f["concept"]]
+        f["label"]=next(iter(candidates)) if len(candidates)==1 else None
+
+def check_local_references(paths,root):
+    # An offline validator must not read malicious paths outside its staging tree.
+    for path in paths:
+        if path.suffix.lower() not in {".xml",".xsd"}:continue
+        tree=xml_tree(path)
+        for el in tree.iter():
+            if not isinstance(el.tag,str):continue
+            if el.get("{http://www.w3.org/XML/1998/namespace}base"):
+                raise ValueError("xml:base requires manual review")
+            refs=[el.get(f"{{{XL}}}href"),el.get("schemaLocation")]
+            xsi=el.get(f"{{{XSI}}}schemaLocation")
+            if xsi:refs.extend(xsi.split()[1::2])
+            for ref in refs:
+                if not ref:continue
+                u=urlsplit(ref)
+                if u.scheme:
+                    if u.scheme not in {"http","https"} or not u.hostname or u.username or u.password:raise ValueError("Forbidden taxonomy reference")
+                elif u.netloc or not (path.parent/unquote(u.path)).resolve().is_relative_to(root.resolve()):
+                    raise ValueError("Taxonomy reference escapes staging directory")
+
+def validate_arelle(entry:Path,paths:list[Path],packages:list[str]):
+    """Explicit status: validated, validation_error, unavailable. Offline only."""
+    check_local_references(paths,entry.parent)
+    try:
+        from arelle.api.Session import Session
+        from arelle.RuntimeOptions import RuntimeOptions
+    except ImportError:
+        return {"status":"unavailable","reason":"Install arelle-release"}
+    try:
+        options=RuntimeOptions(entrypointFile=str(entry),internetConnectivity="offline",packages=packages or None,
+                               validate=True,keepOpen=True,logFile="logToBuffer")
+        with Session() as session:
+            session.run(options)
+            models=session.get_models()
+            message=session.get_logs("xml")
+            error_count=sum(len(m.errors) for m in models)
+            labels={}
+            for model in models:
+                for qn,concept in model.qnameConcepts.items():
+                    label=concept.label(lang="en",fallbackToQname=False)
+                    if label:labels[f"{{{qn.namespaceURI}}}{qn.localName}"]=label
+            return {"status":"validated" if models and not error_count else "validation_error",
+                    "labels":labels,
+                    "errors":error_count,"log_xml":message[:200000]}
+    except Exception as exc:
+        return {"status":"validation_error","reason":type(exc).__name__+": "+str(exc)[:1000]}
+
+def parse_inline(entry:Path,source:Source,paths:list[Path],packages:list[str]):
+    """Fallback only when the SEC extracted instance is unavailable."""
+    check_local_references(paths,entry.parent)
+    from arelle.api.Session import Session
+    from arelle.RuntimeOptions import RuntimeOptions
+    options=RuntimeOptions(entrypointFile=str(entry),internetConnectivity="offline",packages=packages or None,
+                           validate=True,keepOpen=True,logFile="logToBuffer")
+    facts=[]
+    with Session() as session:
+        session.run(options)
+        models=session.get_models()
+        if len(models)!=1:raise ValueError("Expected one inline XBRL model")
+        model=models[0]
+        for f in model.factsInInstance:
+            if f.context is None:continue
+            cid=f.context.id
+            unit=unit_for(f.unit) if f.unit is not None else None
+            val=getattr(f,"xValue",None)
+            num=None
+            if unit and val is not None and not f.isNil:
+                try:
+                    dec=Decimal(str(val))
+                    if dec.is_finite():num=str(dec)
+                except InvalidOperation:pass
+            name=f.qname
+            facts.append({"source_document_id":source.document_id,"source_ids":[f.get("id") or f"line:{f.sourceline}"],
+                "concept":f"{{{name.namespaceURI}}}{name.localName}","concept_name":name.localName,
+                "context_ids":[cid],"unit":unit,"unit_ref":f.get("unitRef"),"value_text":str(f.value) if not f.isNil else None,
+                "value_numeric":num,"is_nil":bool(f.isNil),"decimals":f.get("decimals"),"precision":f.get("precision"),
+                "language":f.get("{http://www.w3.org/XML/1998/namespace}lang"),**context_for(f.context)})
+        validation={"status":"validated" if not model.errors else "validation_error","errors":len(model.errors),
+                    "log_xml":session.get_logs("xml")[:200000]}
+    if not facts:raise ValueError("No facts extracted from inline XBRL")
+    return deduplicate(facts),validation

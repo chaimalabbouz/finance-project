@@ -4,13 +4,18 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "arelle-release>=2.49.0",
     "fastapi>=0.168.1",
+    "groq>=1.7.0",
     "httpx>=0.29.0",
     "lxml>=6.2.1",
     "minio==7.2.20",
+    "mistralai>=3.12.0",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.1",
+    "pytesseract>=0.3.13",
     "python-dotenv>=1.2.4",
     "qdrant-client>=1.20.1",
     "sqlalchemy[asyncio]>=2.1.10",
