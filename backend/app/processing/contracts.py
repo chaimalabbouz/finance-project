@@ -6,7 +6,7 @@ from typing import Any, Literal
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
-VERSION = "document-processing-v1.3"
+VERSION = "document-processing-v1.4"
 
 def canonical(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),

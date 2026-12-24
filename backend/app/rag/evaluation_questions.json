@@ -1,0 +1,126 @@
+[
+  {
+    "question": "Quel est le chiffre d'affaires total d'Apple en 2023 ?",
+    "cik": "0000320193",
+    "content": "383,285"
+  },
+  {
+    "question": "Quelles sont les ventes de services d'Apple en 2024 ?",
+    "cik": "0000320193",
+    "content": "96,169"
+  },
+  {
+    "question": "Quels risques Apple décrit-elle sur sa chaîne d'approvisionnement ?",
+    "cik": "0000320193",
+    "content": "(single.source|outsourcing partners|supply shortages)",
+    "section": "risk factors"
+  },
+  {
+    "question": "Quel est le chiffre d'affaires de Microsoft en 2025 ?",
+    "cik": "0000789019",
+    "content": "281,724"
+  },
+  {
+    "question": "Quel est le bénéfice net de Microsoft en 2024 ?",
+    "cik": "0000789019",
+    "content": "88,136"
+  },
+  {
+    "question": "Que dit Microsoft sur les risques de cybersécurité ?",
+    "cik": "0000789019",
+    "content": "cyberattack|threat actors",
+    "section": "risk factors"
+  },
+  {
+    "question": "Combien d'employés travaillent chez Microsoft ?",
+    "cik": "0000789019",
+    "content": "employed approximately [\\d,]+"
+  },
+  {
+    "question": "Quel est le revenu total de NVIDIA pour l'exercice 2025 ?",
+    "cik": "0001045810",
+    "content": "130,497"
+  },
+  {
+    "question": "De qui NVIDIA dépend-elle pour fabriquer ses puces ?",
+    "cik": "0001045810",
+    "content": "TSMC|foundr"
+  },
+  {
+    "question": "Quel est l'effet des contrôles à l'exportation vers la Chine sur NVIDIA ?",
+    "cik": "0001045810",
+    "content": "export control.*China|China.*export control|H20"
+  },
+  {
+    "question": "Quelles sont les ventes nettes d'Amazon en 2023 ?",
+    "cik": "0001018724",
+    "content": "574,785"
+  },
+  {
+    "question": "Quel est le chiffre d'affaires d'AWS en 2023 ?",
+    "cik": "0001018724",
+    "content": "90,757"
+  },
+  {
+    "question": "Quel est le chiffre d'affaires d'Alphabet en 2023 ?",
+    "cik": "0001652044",
+    "content": "307,394"
+  },
+  {
+    "question": "Quels sont les procès antitrust contre Google ?",
+    "cik": "0001652044",
+    "content": "antitrust",
+    "section": "legal|risk|commitments|contingenc|note"
+  },
+  {
+    "question": "Quel est le chiffre d'affaires de Meta en 2024 ?",
+    "cik": "0001326801",
+    "content": "164,501"
+  },
+  {
+    "question": "Quelle est la perte opérationnelle de Reality Labs en 2023 ?",
+    "cik": "0001326801",
+    "content": "16,120|\\$16\\.12 billion"
+  },
+  {
+    "question": "Quel est le bénéfice net de JPMorgan en 2023 ?",
+    "cik": "0000019617",
+    "content": "49,552"
+  },
+  {
+    "question": "Quel est le ratio CET1 de JPMorgan au premier trimestre 2022 ?",
+    "cik": "0000019617",
+    "content": "CET1 capital ratio"
+  },
+  {
+    "question": "Quel est le bénéfice net de JPMorgan au premier trimestre 2022 ?",
+    "cik": "0000019617",
+    "content": "Net income[^\\n]*8,282"
+  },
+  {
+    "question": "Quel est le chiffre d'affaires total de Walmart pour l'exercice 2024 ?",
+    "cik": "0000104169",
+    "content": "648,125"
+  },
+  {
+    "question": "Que dit Walmart sur la concurrence ?",
+    "cik": "0000104169",
+    "content": "compet(e|ition|itors)",
+    "section": "business|risk factors"
+  },
+  {
+    "question": "Quel est le bénéfice d'Exxon en 2023 ?",
+    "cik": "0000034088",
+    "content": "36,010"
+  },
+  {
+    "question": "Quels projets Exxon a-t-elle au Guyana ?",
+    "cik": "0000034088",
+    "content": "Guyana"
+  },
+  {
+    "question": "What acquisitions did Exxon Mobil complete, such as Pioneer?",
+    "cik": "0000034088",
+    "content": "Pioneer Natural Resources|acquisition of Pioneer"
+  }
+]

@@ -34,3 +34,26 @@ dist/
 *.safetensors
 
 cahier_charge/*
+
+
+
+# Local backups and caches
+.backups/
+.cache/
+backups/
+
+# Temporary files
+*.backup
+*.tmp
+
+# Local test scripts (review before committing)
+# Add individual files here only if they contain secrets
+
+claude_input/
+claude_output/
+.env
+
+sauvegarde_v13/
+backup_minio.py
+
+sauvegarde_postgres/
