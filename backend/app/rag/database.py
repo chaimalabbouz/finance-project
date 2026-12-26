@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, TypeVar
 from uuid import UUID
 
-from sqlalchemy import bindparam, delete, insert, text
+from sqlalchemy import TextClause, bindparam, delete, insert, text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.models.chunk import chunks as chunks_table
@@ -52,12 +52,17 @@ def run_async(work: Callable[[AsyncConnection], Awaitable[T]], *, write: bool = 
     return asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)
 
 
-async def fetch(connection: AsyncConnection, query: str, **params: Any) -> list[dict[str, Any]]:
-    statement = text(query)
+def statement(query: str, params: dict[str, Any]) -> TextClause:
+    """Prépare une requête. Une liste devient « IN (…) »."""
+    result = text(query)
     for name, value in params.items():
         if isinstance(value, (list, tuple)):
-            statement = statement.bindparams(bindparam(name, expanding=True))
-    return [dict(row) for row in (await connection.execute(statement, params)).mappings()]
+            result = result.bindparams(bindparam(name, expanding=True))
+    return result
+
+
+async def fetch(connection: AsyncConnection, query: str, **params: Any) -> list[dict[str, Any]]:
+    return [dict(row) for row in (await connection.execute(statement(query, params), params)).mappings()]
 
 
 def as_json(value: Any) -> Any:

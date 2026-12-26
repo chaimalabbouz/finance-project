@@ -1,0 +1,170 @@
+# Catalogue des mesures : où trouver chaque chiffre dans les données XBRL.
+#
+# concepts : noms officiels us-gaap, dans l'ordre de préférence. Le code garde le premier qui couvre le plus de périodes
+#            demandées, pour ne pas mélanger deux définitions dans une même comparaison. Un autre nom de la liste ne complète
+#            une période que si l'entreprise a seulement changé de nom : mêmes valeurs aux dates communes.
+# conseil  : montré à l'agent quand l'entreprise ne publie pas cette mesure.
+# par_action : valeur à remettre sur la même base après une division d'actions.
+# fiche    : skill joint automatiquement, seulement pour les termes où un LLM se trompe facilement.
+#
+# Une mesure absente d'ici reste accessible : l'agent peut donner directement un nom us-gaap trouvé avec voir_disponible.
+
+# --- compte de résultat
+revenu:
+  nom: Chiffre d'affaires total
+  concepts: [Revenues, RevenuesNetOfInterestExpense, RevenueFromContractWithCustomerExcludingAssessedTax, SalesRevenueNet]
+cout_des_ventes:
+  nom: Coût des ventes
+  concepts: [CostOfRevenue, CostOfGoodsAndServicesSold, CostOfGoodsSold]
+  conseil: Une banque n'a pas de coût des ventes. Exxon publie ses coûts par nature, donc sa marge brute n'est pas comparable.
+marge_brute:
+  nom: Marge brute (montant)
+  concepts: [GrossProfit]
+  conseil: "Si l'entreprise a un coût des ventes : revenu - cout_des_ventes. Une banque n'a pas de marge brute."
+recherche_developpement:
+  nom: Recherche et développement
+  concepts: [ResearchAndDevelopmentExpense, ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost]
+  conseil: Amazon publie une ligne « technology and infrastructure », plus large que la recherche.
+frais_commerciaux_generaux:
+  nom: Frais commerciaux, généraux et administratifs
+  concepts: [SellingGeneralAndAdministrativeExpense]
+  conseil: "Certaines entreprises publient deux lignes : essaie SellingAndMarketingExpense et GeneralAndAdministrativeExpense."
+charges_operationnelles:
+  nom: Charges opérationnelles, sans le coût des ventes
+  concepts: [OperatingExpenses]
+  conseil: "Si marge_brute et resultat_operationnel existent pour cette période : marge_brute - resultat_operationnel, à présenter comme un calcul. Sinon, essaie charges_totales, qui comprend le coût des ventes."
+charges_totales:
+  nom: Total des coûts et charges, coût des ventes compris
+  concepts: [CostsAndExpenses]
+  conseil: Essaie charges_operationnelles, ou charges_hors_interets pour une banque.
+resultat_operationnel:
+  nom: Résultat opérationnel
+  concepts: [OperatingIncomeLoss]
+  conseil: JPMorgan et Exxon ne publient pas de résultat opérationnel. Utilise resultat_avant_impot et dis-le.
+charge_interets:
+  nom: Charge d'intérêts
+  concepts: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt, InterestExpenseOperating]
+  conseil: Certaines entreprises, comme Apple depuis 2024, ne publient plus cette ligne. Dis qu'elle est absente, ne la remplace pas par les intérêts payés.
+resultat_avant_impot:
+  nom: Résultat avant impôt
+  concepts:
+    - IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest
+    - IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments
+impot:
+  nom: Impôt sur les bénéfices
+  concepts: [IncomeTaxExpenseBenefit]
+resultat_net:
+  nom: Résultat net, part des actionnaires
+  concepts: [NetIncomeLoss, ProfitLoss]
+amortissements:
+  nom: Amortissements
+  concepts: [DepreciationDepletionAndAmortization, DepreciationAmortizationAndOther, DepreciationAndAmortization, DepreciationAmortizationAndAccretionNet, Depreciation]
+
+# --- par action
+bpa_dilue:
+  nom: Bénéfice par action dilué
+  concepts: [EarningsPerShareDiluted, EarningsPerShareBasicAndDiluted]
+  par_action: true
+bpa_base:
+  nom: Bénéfice par action de base
+  concepts: [EarningsPerShareBasic, EarningsPerShareBasicAndDiluted]
+  par_action: true
+actions_diluees:
+  nom: Nombre moyen d'actions diluées
+  concepts: [WeightedAverageNumberOfDilutedSharesOutstanding, WeightedAverageNumberOfShareOutstandingBasicAndDiluted]
+  par_action: true
+dividende_par_action:
+  nom: Dividende déclaré par action
+  concepts: [CommonStockDividendsPerShareDeclared, CommonStockDividendsPerShareCashPaid]
+  par_action: true
+
+# --- flux de trésorerie
+flux_operationnel:
+  nom: Flux de trésorerie opérationnel
+  concepts: [NetCashProvidedByUsedInOperatingActivities]
+investissements:
+  nom: Investissements en immobilisations (capex)
+  concepts: [PaymentsToAcquirePropertyPlantAndEquipment, PaymentsToAcquireProductiveAssets]
+rachats_actions:
+  nom: Rachats d'actions
+  concepts: [PaymentsForRepurchaseOfCommonStock]
+dividendes_verses:
+  nom: Dividendes versés
+  concepts: [PaymentsOfDividends, PaymentsOfDividendsCommonStock]
+remuneration_en_actions:
+  nom: Rémunération en actions
+  concepts: [ShareBasedCompensation]
+
+# --- bilan
+actif_total:
+  nom: Total des actifs
+  concepts: [Assets]
+actif_courant:
+  nom: Actifs courants
+  concepts: [AssetsCurrent]
+  conseil: Une banque ne sépare pas les actifs courants.
+tresorerie:
+  nom: Trésorerie et équivalents
+  concepts: [CashAndCashEquivalentsAtCarryingValue, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents, CashAndDueFromBanks]
+placements_court_terme:
+  nom: Placements à court terme
+  concepts: [MarketableSecuritiesCurrent, ShortTermInvestments, AvailableForSaleSecuritiesDebtSecuritiesCurrent]
+placements_long_terme:
+  nom: Placements à long terme
+  concepts: [MarketableSecuritiesNoncurrent, LongTermInvestments, AvailableForSaleSecuritiesDebtSecuritiesNoncurrent]
+creances:
+  nom: Créances clients
+  concepts: [AccountsReceivableNetCurrent, ReceivablesNetCurrent, AccountsNotesAndLoansReceivableNetCurrent]
+stocks:
+  nom: Stocks
+  concepts: [InventoryNet]
+passif_total:
+  nom: Total des passifs
+  concepts: [Liabilities]
+  conseil: "Si la ligne n'est pas publiée : actif_total - capitaux_propres, avec les intérêts minoritaires s'il y en a."
+passif_courant:
+  nom: Passifs courants
+  concepts: [LiabilitiesCurrent]
+  conseil: Une banque ne sépare pas les passifs courants.
+dette_long_terme:
+  nom: Dette à long terme, sans la part à payer dans l'année
+  concepts: [LongTermDebtNoncurrent, LongTermDebtAndCapitalLeaseObligations]
+  conseil: Essaie dette_long_terme_totale, qui comprend déjà la part à payer dans l'année. JPMorgan ne publie que celle-là.
+dette_long_terme_totale:
+  nom: Dette à long terme, part à payer dans l'année comprise
+  concepts: [LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities, LongTermDebt]
+  conseil: "Sinon : dette_long_terme + dette_long_terme_courante."
+dette_long_terme_courante:
+  nom: Part à court terme de la dette à long terme
+  concepts: [LongTermDebtCurrent, LongTermDebtAndCapitalLeaseObligationsCurrent, DebtCurrent]
+  conseil: Sans cette ligne, ne suppose pas zéro. Regarde dette_long_terme_totale.
+emprunts_court_terme:
+  nom: Emprunts à court terme
+  concepts: [CommercialPaper, ShortTermBorrowings, DebtCurrent]
+capitaux_propres:
+  nom: Capitaux propres, part des actionnaires
+  concepts: [StockholdersEquity, StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest]
+goodwill:
+  nom: Goodwill
+  concepts: [Goodwill]
+
+# --- banques
+marge_interets:
+  nom: Marge nette d'intérêts (montant)
+  concepts: [InterestIncomeExpenseNet]
+  fiche: banques
+provision_credit:
+  nom: Provision pour pertes de crédit
+  concepts: [ProvisionForLoanLeaseAndOtherLosses, ProvisionForCreditLosses, ProvisionForLoanAndLeaseLosses, FinancingReceivableExcludingAccruedInterestCreditLossExpenseReversal]
+  fiche: banques
+charges_hors_interets:
+  nom: Charges hors intérêts
+  concepts: [NoninterestExpense]
+depots:
+  nom: Dépôts des clients
+  concepts: [Deposits]
+ratio_cet1:
+  nom: Ratio CET1
+  concepts: [CommonEquityTier1CapitaltoRiskWeightedAssets, CommonEquityTierOneCapitalRatio, CommonEquityTier1CapitalRatio]
+  conseil: Cherche-le dans un tableau avec l'agent de recherche.
+  fiche: banques
