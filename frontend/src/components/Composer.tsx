@@ -86,7 +86,7 @@ export function Composer({ focusKey, blocked }: { focusKey: string; blocked: str
           </strong>
         )}
         {blocked ? `${blocked} ` : null}
-        Ta question est envoyée à un service d’IA externe. N’écris pas d’information privée.
+        L’IA peut se tromper. Vérifie les preuves avant d’utiliser un chiffre.
       </p>
     </div>
   );
