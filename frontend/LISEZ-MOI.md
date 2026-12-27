@@ -17,6 +17,8 @@ Il faut Node.js 22.12 ou plus récent. Sous PowerShell, écris `npm.cmd` et non 
 - `src/state/` : le compte, les discussions et la question en cours
 - `src/components/` : ce qui est affiché à l'écran
 - `src/lib/citations.ts` : les numéros des preuves
+- `src/lib/corpus.ts` : les entreprises, le nombre de rapports et les questions proposées dans l'accueil
+- `src/lib/examples.ts` : les trois exemples animés de l'accueil
 - `src/styles/` : les couleurs et les tailles. Les couleurs sont en haut de `base.css`
 - `src/fake/` : la fausse API de la démonstration. Elle n'est jamais dans la version finale
 - `src/App.tsx` : le nom de l'application, dans `APP_NAME` (et dans `index.html` pour l'onglet)

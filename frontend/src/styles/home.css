@@ -1,0 +1,300 @@
+.home {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vh, 3.5rem) 1.5rem 3rem;
+}
+
+.home h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.home-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.home-intro h1 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.home-intro mark {
+  margin: 0 0.04em 0 -0.04em;
+  padding: 0 0.12em;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 85% / 100% 78%;
+  animation: highlight-title 600ms 350ms ease-out backwards;
+}
+
+.home-intro p {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  color: var(--soft);
+  font-size: 1.0625rem;
+}
+
+.home-intro .home-scope {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* L'exemple animé */
+
+.example {
+  border-radius: 14px;
+  background: var(--side);
+}
+
+.example-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.6rem 0.6rem 0;
+}
+
+.example-tabs button:not(.icon-button) {
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.example-tabs button:not(.icon-button):hover {
+  color: var(--ink);
+}
+
+.example-tabs button[aria-pressed="true"]:not(.icon-button) {
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.example-tabs .icon-button {
+  margin-left: auto;
+}
+
+.example-play {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 29rem;
+  padding: 1rem 1.25rem 1rem;
+}
+
+.example-question {
+  align-self: flex-end;
+  max-width: 90%;
+  padding: 0.55rem 0.9rem;
+  border-radius: 14px 14px 3px 14px;
+  background: var(--tint);
+  animation: arrive 350ms ease-out backwards;
+}
+
+.example-answer {
+  animation: arrive 400ms 900ms ease-out backwards;
+}
+
+.example-proof {
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  background: var(--page);
+  animation: arrive 400ms 1700ms ease-out backwards;
+}
+
+.example-proof mark {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
+  animation: highlight 600ms 300ms ease-out backwards;
+}
+
+/* Au premier affichage, le surligneur attend que la preuve soit visible. */
+.example-play:not(:focus-within) .example-proof mark {
+  animation-delay: 2200ms;
+}
+
+.example-proof-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+
+.example-proof-title span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 4px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-size: 0.8125rem;
+}
+
+.example-document {
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.example-hint {
+  margin-top: auto;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes highlight-title {
+  from {
+    background-size: 0 78%;
+    color: inherit;
+  }
+}
+
+@keyframes highlight {
+  from {
+    background-size: 0 100%;
+    color: inherit;
+  }
+}
+
+/* Les entreprises */
+
+.home-companies {
+  margin-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+
+.company-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.company-list button {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  font-weight: 500;
+}
+
+.company-list button:hover {
+  border-color: var(--accent);
+}
+
+.company-list button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.company-questions {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  animation: arrive 250ms ease-out;
+}
+
+.company-questions button {
+  width: 100%;
+  padding: 0.8rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+.company-questions button:hover {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.home-note {
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+/* La bande des rapports */
+
+.home-reports {
+  margin-top: clamp(2.5rem, 7vh, 4.5rem);
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 14px;
+  background: var(--side);
+}
+
+.home-reports dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 2.5rem;
+  margin: 1.1rem 0 0;
+}
+
+.home-reports dt {
+  font-weight: 500;
+}
+
+.home-reports dt strong {
+  display: block;
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.home-reports dd {
+  margin: 0.25rem 0 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.home-account {
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 900px) {
+  .home {
+    padding-inline: 1rem;
+  }
+
+  .home-top,
+  .home-reports dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .example-tabs button:not(.icon-button) {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .example-play {
+    min-height: 31rem;
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .example-play:not(:focus-within) .example-proof mark {
+    animation: none;
+  }
+}

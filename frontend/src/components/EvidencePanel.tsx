@@ -66,14 +66,21 @@ export function EvidencePanel({ items, shown, onShow, onClose }: Props) {
         <h2 ref={title} tabIndex={-1}>
           {item.title}
         </h2>
-        <Body item={item} cell={shown.cell} links={links} />
+        <EvidenceBody item={item} cell={shown.cell} links={links} />
         <Source item={item} cell={shown.cell} />
       </div>
     </aside>
   );
 }
 
-function Body({ item, cell, links }: { item: Evidence; cell: Cell | null; links: EvidenceLinks }) {
+interface BodyProps {
+  item: Evidence;
+  cell: Cell | null;
+  links: EvidenceLinks;
+  reveal?: boolean;
+}
+
+export function EvidenceBody({ item, cell, links, reveal }: BodyProps) {
   switch (item.kind) {
     case "passage":
       return (
@@ -82,7 +89,7 @@ function Body({ item, cell, links }: { item: Evidence; cell: Cell | null; links:
         </blockquote>
       );
     case "tableau":
-      return <SourceTable lines={item.lines} cell={cell} />;
+      return <SourceTable lines={item.lines} cell={cell} reveal={reveal} />;
     case "chiffre":
       return (
         <>

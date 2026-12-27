@@ -10,6 +10,7 @@ import { Brand } from "./Brand";
 import { Composer } from "./Composer";
 import { EvidencePanel } from "./EvidencePanel";
 import { FullMessage } from "./FullMessage";
+import { GuestHome } from "./GuestHome";
 import { Sidebar } from "./Sidebar";
 import { StepList } from "./Steps";
 import { Welcome } from "./Welcome";
@@ -23,6 +24,8 @@ export function ChatPage({ conversationId }: { conversationId: string | null }) 
   const app = useApp();
   const { user, open, openState, openConversation, guestMessages, pending, quota, ask } = app;
   const [shown, setShown] = useState<Shown | null>(null);
+  /** Change à chaque question choisie dans l'accueil, pour y placer le curseur. */
+  const [picks, setPicks] = useState(0);
   const [drawer, setDrawer] = useState(false);
   const [sidebar, setSidebar] = useState(true);
   const opener = useRef<HTMLElement | null>(null);
@@ -63,6 +66,10 @@ export function ChatPage({ conversationId }: { conversationId: string | null }) 
     opener.current = document.activeElement as HTMLElement | null;
     setShown({ message, reference });
   }, []);
+  const pick = (question: string) => {
+    app.setDraft(question);
+    setPicks(picks + 1);
+  };
   const close = () => {
     setShown(null);
     opener.current?.focus();
@@ -123,7 +130,11 @@ export function ChatPage({ conversationId }: { conversationId: string | null }) 
 
         <div className="scroll">
           {isEmpty ? (
-            <Welcome />
+            user ? (
+              <Welcome />
+            ) : (
+              <GuestHome onPick={pick} />
+            )
           ) : (
             <div className="messages">
               {openState === "loading" && <Working text="J’ouvre la discussion…" />}
@@ -170,7 +181,7 @@ export function ChatPage({ conversationId }: { conversationId: string | null }) 
           <div ref={end} />
         </div>
 
-        <Composer focusKey={`${conversationId ?? "new"} ${lastId ?? ""}`} blocked={blocked} />
+        <Composer focusKey={`${conversationId ?? "new"} ${lastId ?? ""} ${picks}`} blocked={blocked} />
       </main>
       {shown && (
         <EvidencePanel

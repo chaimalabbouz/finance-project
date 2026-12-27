@@ -3,11 +3,18 @@ import type { TableLine } from "../api/types";
 import type { Cell } from "../lib/citations";
 
 /** Un tableau du document. `cell` désigne la case à surligner : la ligne n, et le montant cells[column]. */
-export function SourceTable({ lines, cell }: { lines: TableLine[]; cell: Cell | null }) {
+interface Props {
+  lines: TableLine[];
+  cell: Cell | null;
+  /** Faux dans l'accueil : amener la case à l'écran ferait défiler toute la page. */
+  reveal?: boolean;
+}
+
+export function SourceTable({ lines, cell, reveal = true }: Props) {
   const marked = useRef<HTMLTableCellElement>(null);
   useEffect(() => {
-    marked.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [cell?.line, cell?.column, lines]);
+    if (reveal) marked.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [cell?.line, cell?.column, lines, reveal]);
 
   const rows = lines.map((line) => ({
     ...line,
