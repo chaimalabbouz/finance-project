@@ -5,6 +5,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.1",
     "arelle-release>=2.49.0",
+    "email-validator>=2.2,<3",
     "fastapi>=0.168.1",
     "groq>=1.7.0",
     "httpx>=0.29.0",
@@ -23,7 +24,9 @@ dependencies = [
     "numpy>=1.26",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
+    "pwdlib[argon2]>=0.3,<1",
     "pydantic-settings>=2.16.4",
+    "pyjwt>=2.10,<3",
     "pypdf>=7.4.1",
     "pytesseract>=0.3.13",
     "python-dotenv>=1.2.4",

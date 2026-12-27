@@ -1,0 +1,680 @@
+.chat-page {
+  display: flex;
+  height: 100%;
+}
+
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.chat-head h1 {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guest-note {
+  flex: 1;
+  padding-inline: 0.75rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: calc(var(--column) + 2.5rem);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2.5rem;
+}
+
+.load-older {
+  align-self: center;
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 85%;
+  scroll-margin-top: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 14px 14px 3px 14px;
+  background: var(--tint);
+}
+
+.question p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+/* Texte de la réponse */
+
+.prose {
+  overflow-wrap: break-word;
+  line-height: 1.65;
+}
+
+.prose > * + * {
+  margin-top: 0.85rem;
+}
+
+.prose :is(h1, h2, h3, h4) {
+  margin-top: 1.4rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.prose ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.prose ol {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.4rem;
+}
+
+.prose li::marker {
+  color: var(--soft);
+}
+
+.prose table {
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose :is(th, td) {
+  padding: 0.4rem 1rem 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.citation {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  margin: 0 0.12rem;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  vertical-align: 0.08em;
+}
+
+.citation:hover,
+.citation[aria-pressed="true"] {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+
+.tag {
+  align-self: flex-start;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.missing {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.missing h3,
+.breakdown h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.missing ul {
+  padding-left: 1.15rem;
+  color: var(--soft);
+  list-style: disc;
+}
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+}
+
+.breakdown h3 {
+  color: var(--danger);
+}
+
+.answer-tools {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: -0.5rem;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.tool:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.tool svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Voir comment j'ai trouvé */
+
+.how-found-button {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.how-found-button:hover {
+  color: var(--ink);
+}
+
+.how-found-count {
+  font-size: 0.875rem;
+}
+
+.how-found-button svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 150ms ease-out;
+}
+
+.how-found-button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.steps {
+  position: relative;
+}
+
+.how-found .steps {
+  margin-top: 0.75rem;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+}
+
+.steps li:last-child {
+  padding-bottom: 0;
+}
+
+.steps li:not(:last-child)::before {
+  position: absolute;
+  top: 1.7rem;
+  bottom: -0.1rem;
+  left: 0.56rem;
+  width: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.steps svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  color: var(--accent);
+}
+
+.steps .failed svg {
+  color: var(--danger);
+}
+
+.step-label {
+  font-size: 0.9375rem;
+}
+
+.step-label span,
+.step-detail {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.step-detail {
+  overflow-wrap: anywhere;
+}
+
+.working {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+/* Un trait de surligneur qui avance, comme quelqu'un qui lit. */
+.working-mark {
+  position: relative;
+  flex: none;
+  width: 1.15rem;
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--tint);
+}
+
+.working-mark::after {
+  position: absolute;
+  inset: 0;
+  background: var(--mark);
+  animation: read 1.4s ease-in-out infinite;
+  content: "";
+}
+
+@keyframes read {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Accueil */
+
+.welcome {
+  max-width: calc(var(--column) + 2.5rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 14vh, 8rem) 1.25rem 2rem;
+}
+
+.welcome h1 {
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.welcome > p {
+  max-width: 36rem;
+  margin-top: 1rem;
+  color: var(--soft);
+}
+
+.welcome ul {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.welcome li button {
+  width: 100%;
+  padding: 0.8rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+.welcome li button:hover:not(:disabled) {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Zone de texte */
+
+.composer-zone {
+  width: 100%;
+  max-width: calc(var(--column) + 2.5rem);
+  margin: 0 auto;
+  padding: 0.25rem 1.25rem 0.75rem;
+}
+
+.composer-zone .notice {
+  margin-bottom: 0.6rem;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--soft) 55%, var(--line));
+  border-radius: 14px;
+  background: var(--page);
+}
+
+.composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 12rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  outline: none;
+  background: none;
+  resize: none;
+}
+
+.composer textarea::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.send:disabled {
+  background: var(--tint);
+  color: var(--soft);
+}
+
+.composer-note {
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.too-long {
+  color: var(--danger);
+}
+
+/* Barre des discussions */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 17rem;
+  flex: none;
+  background: var(--side);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.new-chat {
+  justify-content: flex-start;
+  margin: 0.25rem 0.75rem 0.75rem;
+}
+
+.conversations {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0.75rem 1rem;
+}
+
+.conversations h2 {
+  padding: 0.9rem 0.6rem 0.3rem;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.conversations li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+
+.conversations li:hover,
+.conversations li:focus-within,
+.conversations .current {
+  background: color-mix(in srgb, var(--accent) 11%, var(--side));
+}
+
+.conversations li > a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.45rem 0.6rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversations .current > a {
+  font-weight: 500;
+}
+
+.conversations li > .icon-button {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.conversations li:is(:hover, :focus-within, .current) > .icon-button {
+  width: 1.9rem;
+  height: 1.9rem;
+  opacity: 1;
+}
+
+.conversations .icon-button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.rename {
+  width: 100%;
+  padding: 0.2rem;
+}
+
+.rename input {
+  width: 100%;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: var(--page);
+  font-size: 0.9375rem;
+}
+
+.list-empty,
+.list-error {
+  padding: 0.6rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.account > div {
+  min-width: 0;
+}
+
+.account-name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-quota {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.dialog {
+  max-width: 26rem;
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.dialog::backdrop,
+.veil {
+  background: rgb(5 15 14 / 45%);
+}
+
+.dialog h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.dialog p {
+  overflow-wrap: anywhere;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 801px) {
+  .hidden-wide {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .sidebar {
+    display: none;
+  }
+
+  .sidebar.drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    display: flex;
+    width: min(19rem, 86vw);
+  }
+
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+
+  .chat-head {
+    flex-wrap: wrap;
+  }
+
+  .chat-head .brand {
+    flex: 1;
+  }
+
+  /* La page de connexion propose déjà de créer un compte. */
+  .chat-head .button.primary {
+    display: none;
+  }
+
+  .guest-note {
+    order: 1;
+    flex: 1 0 100%;
+    padding: 0;
+  }
+
+  .messages,
+  .welcome,
+  .composer-zone {
+    padding-inline: 1rem;
+  }
+}
+
+/* Écran tactile : pas de survol, donc les boutons sont toujours là. */
+@media (hover: none) {
+  .conversations li > .icon-button {
+    width: 2.25rem;
+    opacity: 1;
+  }
+}

@@ -33,6 +33,7 @@ HISTORY_MESSAGES, HISTORY_CHARACTERS = 6, 1500
 OUTAGE = "Problème technique : un service ne répond pas en ce moment. Ta question n'est pas en cause, réessaie dans quelques minutes."
 SEARCH_TASK = ("Confie une tâche à l'agent de recherche : trouver des textes, des causes, des comparaisons de documents, ou un chiffre "
                "dans un tableau. Il ne calcule pas.")
+SUMMARY = "Résumé du début de notre discussion. Ses chiffres ne sont pas des preuves : recherche-les de nouveau si tu en as besoin.\n"
 ANALYSIS_TASK = ("Confie une tâche à l'agent d'analyse : trouver des chiffres officiels et faire des calculs (marges, évolutions, ratios, "
                  "ROIC). Il n'explique pas les causes.")
 
@@ -41,7 +42,7 @@ class FinancialAssistant:
     """Garde les connexions et les modèles. Une seule instance sert toutes les questions, même en parallèle."""
 
     def __init__(self, toolbox: Toolbox, models: ModelChain, settings: AgentSettings, usage: UsageStore | None = None) -> None:
-        self.settings, self.usage = settings, usage
+        self.settings, self.models, self.usage = settings, models, usage
         texts = {"entreprises": toolbox.corpus.describe(), "mesures": toolbox.catalog.describe(), "fiches": toolbox.skills.describe()}
 
         def agent(name: str, tools: list[Any], result_type: type) -> Agent:
@@ -56,19 +57,25 @@ class FinancialAssistant:
         self.graph = build_chat_graph(orchestrator, delegates, settings)
 
     @classmethod
-    def from_settings(cls, settings: AgentSettings | None = None) -> FinancialAssistant:
-        settings, database = settings or AgentSettings(), Database()
+    def from_settings(cls, settings: AgentSettings | None = None, database: Database | None = None) -> FinancialAssistant:
+        """L'API donne sa propre `database`, avec un compte aux droits limités."""
+        settings, database = settings or AgentSettings(), database or Database()
         toolbox = Toolbox(Corpus.load(database), Catalog(), FactStore(database), PassageSearch.from_settings(settings, database),
                           SkillLibrary(), settings)
         return cls(toolbox, ModelChain.from_settings(settings), settings, UsageStore(database))
 
     def ask(self, question: str, user_id: str = "local", conversation_id: str | None = None,
-            history: Sequence[tuple[str, str]] = (), on_step: OnStep | None = None) -> Answer:
+            history: Sequence[tuple[str, str]] = (), on_step: OnStep | None = None, *, question_id: str | None = None,
+            summary: str = "", keep_text: bool = True) -> Answer:
         """`history` contient les messages précédents : ("user", texte) ou ("assistant", texte).
         `on_step` est appelé après chaque outil, pour montrer l'avancement.
+        `summary` résume les messages plus anciens. Avec `keep_text=False`, le suivi des tokens ne garde aucun texte.
         """
-        session = Session(question, self.settings.question_timeout, user_id, conversation_id, on_step)
+        session = Session(question, self.settings.question_timeout, user_id, conversation_id, on_step,
+                          **({"id": question_id} if question_id else {}))
         recent = [(role, text[:HISTORY_CHARACTERS]) for role, text in history[-HISTORY_MESSAGES:]]
+        if summary:
+            recent = [("user", SUMMARY + summary), ("assistant", "C'est noté."), *recent]
         problems: list[str] = []
         try:
             state = self.graph.invoke({"question": question, "history": recent}, context=session)
@@ -90,5 +97,5 @@ class FinancialAssistant:
             cited=list(dict.fromkeys(name.split("_")[0] for name in references(text))), tasks=session.tasks,
             steps=session.steps, calls=session.calls, problems=problems, seconds=session.seconds)
         if self.usage:
-            self.usage.save(answer, user_id, conversation_id)
+            self.usage.save(answer, user_id, conversation_id, keep_text)
         return answer

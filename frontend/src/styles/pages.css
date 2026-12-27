@@ -1,0 +1,193 @@
+.full-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.full-message h1 {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.full-message p,
+.full-message.quiet h1 {
+  color: var(--soft);
+}
+
+.full-message.quiet h1 {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* Connexion */
+
+.auth {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 9vh, 5rem) max(1.25rem, calc(50% - 11.5rem)) 2rem;
+}
+
+.auth > .brand {
+  align-self: flex-start;
+}
+
+.auth h1 {
+  margin-top: 1rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.auth-intro {
+  color: var(--soft);
+}
+
+.auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.field input {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--soft) 55%, var(--line));
+  border-radius: var(--radius);
+  background: var(--page);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-hint {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+}
+
+.auth-guest {
+  align-self: flex-start;
+}
+
+/* Document complet */
+
+.document {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+}
+
+.document-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.document-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.document-name h1 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.document-name p,
+.document-note,
+.block-kind {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.document-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-anchor: none;
+}
+
+.document article {
+  max-width: calc(var(--column) + 2.5rem);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.block {
+  padding: 0.75rem 0;
+}
+
+.block h2 {
+  margin: 1.25rem 0 0.75rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.block-text {
+  overflow-wrap: break-word;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* Le tableau cité : un cadre, car surligner chaque case cacherait celle qui compte. */
+.block.target:has(.source-table) {
+  margin: 0.5rem -1rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  outline: 3px solid var(--mark);
+}
+
+@media (max-width: 800px) {
+  .document-head {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .document-name {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .block.target:has(.source-table) {
+    margin-inline: 0;
+  }
+}

@@ -4,14 +4,14 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 metadata = MetaData()
 
-# Une ligne par question. Les index sont créés par la migration c3d58f21b604.
+# Une ligne par question. Avec l'API, `question` et `answer` restent vides et `details` vaut {}. Les index sont créés par la migration c3d58f21b604.
 chat_questions = Table(
     "chat_questions", metadata,
     Column("id", UUID(as_uuid=False), primary_key=True),
     Column("user_id", String(100), nullable=False),
     Column("conversation_id", String(100)),
-    Column("question", Text, nullable=False),
-    Column("answer", Text, nullable=False),
+    Column("question", Text),
+    Column("answer", Text),
     Column("status", String(20), nullable=False),
     Column("llm_calls", Integer, nullable=False),
     Column("input_tokens", Integer, nullable=False),
