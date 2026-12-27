@@ -71,14 +71,16 @@ class FinancialAssistant:
         `on_step` est appelé après chaque outil, pour montrer l'avancement.
         `summary` résume les messages plus anciens. Avec `keep_text=False`, le suivi des tokens ne garde aucun texte.
         """
-        session = Session(question, self.settings.question_timeout, user_id, conversation_id, on_step,
+        session = Session(question, self.settings.time_limit, user_id, conversation_id, on_step,
                           **({"id": question_id} if question_id else {}))
         recent = [(role, text[:HISTORY_CHARACTERS]) for role, text in history[-HISTORY_MESSAGES:]]
         if summary:
             recent = [("user", SUMMARY + summary), ("assistant", "C'est noté."), *recent]
         problems: list[str] = []
         try:
-            state = self.graph.invoke({"question": question, "history": recent}, context=session)
+            # Un modèle local ne sert qu'un agent à la fois : les lancer ensemble les ferait seulement attendre l'un derrière l'autre.
+            config = {"max_concurrency": 1} if self.settings.local else {}
+            state = self.graph.invoke({"question": question, "history": recent}, context=session, config=config)
             final: ReponseFinale = state["answer"]
             problems = [problem.reason for problem in state["problems"]]
         except ModelsUnavailable as exc:

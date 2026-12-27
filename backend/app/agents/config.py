@@ -12,7 +12,7 @@ MODELS = ("google:gemini-flash-lite-latest,groq:openai/gpt-oss-120b,groq:qwen/qw
 
 @dataclass(frozen=True)
 class ProviderLimits:
-    key: str                  # nom de la clé dans .env
+    key: str                  # nom de la clé dans .env, vide si le modèle tourne sur ce PC
     calls_per_minute: int
     max_input_tokens: int     # au-delà, le modèle n'est pas essayé
     tokens_per_minute: int
@@ -23,6 +23,7 @@ PROVIDERS = {
     "google": ProviderLimits("GOOGLE_API_KEY", 15, 200_000, 250_000),
     "groq": ProviderLimits("GROQ_API_KEY", 10, 5_500, 7_000),    # par modèle, réponse comprise
     "cohere": ProviderLimits("COHERE_API_KEY", 20, 100_000, 100_000),
+    "ollama": ProviderLimits("", 1_000, 14_000, 10**9),          # sur ce PC, sans quota : seule la mémoire du modèle limite
 }
 
 
@@ -33,11 +34,14 @@ class AgentSettings:
     google_api_key: str = _env("GOOGLE_API_KEY", "")
     groq_api_key: str = _env("GROQ_API_KEY", "")
     cohere_api_key: str = _env("COHERE_API_KEY", "")
+    ollama_url: str = _env("RAG_OLLAMA_URL", "http://127.0.0.1:11434")
 
     # Temps, en secondes
     llm_timeout: float = 45
     rerank_timeout: float = 15
     question_timeout: float = 240     # après ce délai, les agents concluent avec ce qu'ils ont
+    local_llm_timeout: float = 900    # sans carte graphique, un modèle met longtemps à lire avant son premier mot
+    local_question_timeout: float = 1800
     short_wait: float = 5             # on attend le meilleur modèle jusque-là, plutôt que de passer au suivant
     max_wait: float = 30              # attente la plus longue pour qu'un modèle redevienne libre
     first_pause: float = 2            # pause avant un nouvel essai, doublée à chaque fois
@@ -49,11 +53,24 @@ class AgentSettings:
     analysis_calls: tuple[int, ...] = (6, 3)
     search_calls: tuple[int, ...] = (4, 3)
     answer_tokens: int = 2048
+    local_context: int = 16_384       # tokens lus et écrits par un modèle local. Plus grand : plus de RAM
 
     # Recherche
     candidates: int = 40
     passages: int = 6
     tables: int = 3
 
+    @property
+    def local(self) -> bool:
+        """Le premier modèle tourne sur ce PC : plus de temps par question, et un seul agent à la fois."""
+        return self.models.strip().startswith("ollama:")
+
+    @property
+    def time_limit(self) -> float:
+        return self.local_question_timeout if self.local else self.question_timeout
+
     def api_key(self, provider: str) -> str:
         return getattr(self, PROVIDERS[provider].key.lower())
+
+    def ready(self, provider: str) -> bool:
+        return not PROVIDERS[provider].key or bool(self.api_key(provider))

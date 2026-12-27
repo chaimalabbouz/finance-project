@@ -81,7 +81,14 @@ class Model:
 
 def build_chat(provider: str, name: str, settings: AgentSettings) -> BaseChatModel:
     """Les nouveaux essais automatiques des bibliothèques sont coupés : `ModelChain` s'en occupe."""
-    key, timeout, limit = settings.api_key(provider), settings.llm_timeout, settings.answer_tokens
+    timeout, limit = settings.llm_timeout, settings.answer_tokens
+    if provider == "ollama":
+        from .ollama_chat import OllamaChat
+
+        # Sans raisonnement : il multiplie le temps d'attente. Le modèle reste 30 minutes en mémoire entre deux questions.
+        return OllamaChat(model=name, base_url=settings.ollama_url, reasoning=False, temperature=0, num_ctx=settings.local_context,
+                          num_predict=limit, keep_alive=1800, client_kwargs={"timeout": settings.local_llm_timeout})
+    key = settings.api_key(provider)
     if provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -100,18 +107,19 @@ def build_chat(provider: str, name: str, settings: AgentSettings) -> BaseChatMod
 
 
 def load_models(settings: AgentSettings) -> list[Model]:
-    """Les modèles de RAG_LLM_MODELS dont la clé est dans .env, dans l'ordre."""
+    """Les modèles de RAG_LLM_MODELS dont la clé est dans .env, dans l'ordre. Un modèle Ollama n'a pas besoin de clé."""
     models = []
     for entry in filter(None, (part.strip() for part in settings.models.split(","))):
         provider, _, name = entry.partition(":")
         if provider not in PROVIDERS:
             raise ValueError(f"RAG_LLM_MODELS : « {entry} » doit s'écrire fournisseur:modèle, avec {', '.join(PROVIDERS)}.")
-        if settings.api_key(provider):
+        if settings.ready(provider):
             limits = PROVIDERS[provider]
             models.append(Model(provider, name, build_chat(provider, name, settings), limits.calls_per_minute, limits.max_input_tokens,
                                 limits.tokens_per_minute))
     if not models:
-        raise ValueError(f"Aucune clé LLM trouvée dans .env. Il en faut une parmi : {', '.join(item.key for item in PROVIDERS.values())}.")
+        raise ValueError("Aucune clé LLM trouvée dans .env. Il en faut une parmi : "
+                         f"{', '.join(item.key for item in PROVIDERS.values() if item.key)}. Ou un modèle local : RAG_LLM_MODELS=ollama:qwen3.5:4b")
     return models
 
 
@@ -285,6 +293,8 @@ def diagnose(exc: Exception) -> Failure:
         return Failure("clé refusée", REFUSED_PAUSE)
     if status == 404:
         return Failure("modèle introuvable", REFUSED_PAUSE)
+    if status is None and "ollama" in text.lower() and any(isinstance(error, ConnectionError) for error in chain):
+        return Failure("Ollama n'est pas démarré", BUSY_PAUSE)
     if status == 413 or "context_length" in text:
         return Failure("question trop longue pour ce modèle")
     if written_text(exc):
