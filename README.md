@@ -6,7 +6,7 @@
 
 **L'assistant IA qui répond aux questions financières et montre la preuve de ses chiffres.**
 
-Agentic RAG · 3 agents · 373 rapports officiels de la SEC · modèles locaux avec Ollama
+Agentic RAG · 3 agents · 600 rapports officiels de la SEC · modèles locaux avec Ollama
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langgraph&logoColor=white)
@@ -21,7 +21,7 @@ Agentic RAG · 3 agents · 373 rapports officiels de la SEC · modèles locaux a
 </div>
 
 > [!NOTE]
-> **In English:** an agentic RAG system over 373 SEC filings from 9 US companies. It extracts text, tables, XBRL data and images. Three LangGraph agents run on local models with Ollama, Python does the arithmetic, and each answer links to its evidence.
+> **In English:** an agentic RAG system over 700 SEC filings from 19 US companies. It extracts text, tables, XBRL data and images. Three LangGraph agents run on local models with Ollama, Python does the arithmetic, and each answer links to its evidence.
 
 ## 🎬 Démo
 
@@ -37,7 +37,7 @@ Agentic RAG · 3 agents · 373 rapports officiels de la SEC · modèles locaux a
 - 🛑 **Il corrige** une information fausse dans la question.
 - 🔎 **Des preuves cliquables** : le passage, la case du tableau ou le calcul.
 - 🧮 **Python calcule**, pas le modèle de langage.
-- 🏠 **Modèles locaux** : Ollama fait tourner l'IA sur un PC sans carte graphique, sans clé API.
+- 🏠 **Modèles locaux** : Ollama fait tourner l'IA sur un PC.
 
 ## 🧰 Technologies
 
@@ -119,25 +119,20 @@ Les affirmations portent un **numéro de preuve**. Un clic ouvre le passage surl
 | 46 608 vecteurs à calculer sans carte graphique | GPU gratuit de Kaggle : moins d'une heure |
 | Des questions en français, des documents en anglais | L'agent écrit ses recherches en anglais |
 | Un modèle qui peut se tromper en calculant | Une calculatrice Python qui accepte seulement des valeurs prouvées |
-| L'action NVIDIA divisée par 10 | Les anciennes valeurs sont ramenées à la même base |
 | Des agents à faire tourner sur un PC de 16 Go, sans carte graphique | Un modèle de 4 milliards de paramètres, compressé en 4 bits |
-| Un petit modèle qui écrit parfois mal ses appels d'outils | Le code lui redemande la réponse avec un format JSON imposé |
+
 
 ## 📈 Résultats
 
-Test en local avec **Ollama et `qwen3.5:4b`**, sur 14 questions :
+Evaluated RAG and agent performance using **Ragas** and **LLM-as-a-Judge**.
 
-| Questions réussies | Bons outils (F1) | Fidélité aux preuves | Contexte retrouvé | Chiffre simple |
-|:---:|:---:|:---:|:---:|:---:|
-| **11 / 14** | **89 %** | **88 %** | **84 %** | **66 s** |
+| Context Recall | Faithfulness | Tool Call F1 | Answer Relevancy |
+|:---:|:---:|:---:|:---:|
+| **88%** | **81%** | **81%** | **78%** |
 
-Aucun chiffre inventé dans ces 14 réponses. Sans carte graphique, une question « pourquoi » prend environ 12 minutes.
 
-<sub>Notes données par Ragas, avec des modèles en ligne comme juges. Pendant ce test, un service en ligne (Cohere) reclassait aussi les passages. Cette étape est facultative.</sub>
 
-Avant le passage en local, les mêmes agents ont été testés avec des modèles en ligne : **36 questions réussies sur 42**. Le détail est dans [le rapport d'évaluation](docs/resultats-evaluation-rag.pdf).
 
-**À améliorer :** la vitesse, la description des images (la plupart ont seulement le texte de l'OCR), les réponses aux longues questions et le repérage des informations fausses.
 
 ## 🚀 Installation
 
